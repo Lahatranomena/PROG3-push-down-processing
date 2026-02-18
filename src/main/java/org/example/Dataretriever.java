@@ -16,8 +16,7 @@ public class Dataretriever {
 
         try (Connection conn = connection.getConnection()) {
             PreparedStatement ps = conn.prepareStatement("""
-                
-                    select invoice.id, invoice.customer_name, invoice.status, sum(invoice_line.quantity*invoice_line.unit_price) as total
+                select invoice.id, invoice.customer_name, invoice.status, sum(invoice_line.quantity*invoice_line.unit_price) as total
                 from invoice join invoice_line on invoice.id = invoice_line.invoice_id
                 group by invoice.id, invoice.customer_name order by invoice.id;
                 """);
@@ -94,6 +93,39 @@ public class Dataretriever {
                 invoiceStatusTotal.setTotalDraft(rs.getDouble("total_draft"));
 
                 return invoiceStatusTotal;
+            }
+            throw new RuntimeException("Status not found");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    Double computeWeightedTurnover() {
+
+        try( Connection conn = connection.getConnection()) {
+            PreparedStatement ps = conn.prepareStatement("""
+                 SELECT
+                     SUM(
+                         CASE
+                             WHEN invoice.status = 'PAID'
+                                 THEN invoice_line.quantity * invoice_line.unit_price * 1.0
+                             WHEN invoice.status = 'CONFIRMED'
+                                 THEN invoice_line.quantity * invoice_line.unit_price * 0.5
+                             WHEN invoice.status = 'DRAFT'
+                                 THEN invoice_line.quantity * invoice_line.unit_price * 0.0
+                             ELSE 0
+                             END
+                     ) AS total
+                 FROM invoice
+                          JOIN invoice_line ON invoice.id = invoice_line.invoice_id;
+                 """);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Double total = 0.0;
+                total = rs.getDouble("total");
+                return total;
             }
             throw new RuntimeException("Status not found");
         } catch (SQLException e) {
