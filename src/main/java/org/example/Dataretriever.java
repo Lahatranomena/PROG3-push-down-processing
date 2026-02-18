@@ -1,5 +1,6 @@
 package org.example;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -159,6 +160,39 @@ public class Dataretriever {
                 invoiceTaxSummaries.add(invoiceTaxSummary);
             }
             return invoiceTaxSummaries;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    BigDecimal computeWeightedTurnoverTtc() {
+
+        try( Connection conn = connection.getConnection()) {
+            PreparedStatement ps = conn.prepareStatement("""
+                 SELECT
+                     SUM(
+                         CASE
+                             WHEN invoice.status = 'PAID'
+                                 THEN (invoice_line.quantity * invoice_line.unit_price * 1.2)*1
+                             when invoice.status = 'CONFIRMED'
+                                 then (invoice_line.quantity * invoice_line.unit_price * 1.2)*0.5
+                             when invoice.status = 'DRAFT'
+                                 then (invoice_line.quantity * invoice_line.unit_price * 1.2)*0
+                         else 0
+                     END
+                     ) AS total_ttc
+                 FROM invoice_line
+                          JOIN invoice ON invoice.id = invoice_line.invoice_id;
+                 """);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                BigDecimal total;
+                total = rs.getBigDecimal("total_ttc");
+                return total;
+            }
+            throw new RuntimeException("Status not found");
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

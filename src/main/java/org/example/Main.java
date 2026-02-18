@@ -6,7 +6,7 @@ public class Main {
     public static void main(String[] args) {
         Dataretriever dataretriever = new Dataretriever();
 
-        System.out.println(dataretriever.findInvoiceTaxSummaries());;
+        System.out.println(dataretriever.computeWeightedTurnoverTtc());;
 
     }
 }
