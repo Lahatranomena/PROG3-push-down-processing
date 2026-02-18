@@ -62,11 +62,42 @@ public class Dataretriever {
 
                 invoiceTotals.add(invoiceTotal);
             }
-            connection.closeConnection(conn);
             return invoiceTotals;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
+    InvoiceStatusTotals computeStatusTotals() {
+        try( Connection conn = connection.getConnection()) {
+            PreparedStatement ps = conn.prepareStatement("""
+                 SELECT
+                     SUM(CASE WHEN invoice.status = 'PAID'
+                              THEN invoice_line.unit_price * invoice_line.quantity ELSE 0 END) AS total_paid,
+                 
+                     SUM(CASE WHEN invoice.status = 'CONFIRMED'
+                              THEN invoice_line.unit_price * invoice_line.quantity ELSE 0 END) AS total_confirmed,
+                 
+                     SUM(CASE WHEN invoice.status = 'DRAFT'
+                              THEN invoice_line.unit_price * invoice_line.quantity ELSE 0 END) AS total_draft
+                 
+                 FROM invoice_line
+                 JOIN invoice ON invoice_line.invoice_id = invoice.id;
+                 
+                 """);
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                InvoiceStatusTotals invoiceStatusTotal = new InvoiceStatusTotals();
+                invoiceStatusTotal.setTotalPaid(rs.getDouble("total_paid"));
+                invoiceStatusTotal.setTotalConfirmed(rs.getDouble("total_confirmed"));
+                invoiceStatusTotal.setTotalDraft(rs.getDouble("total_draft"));
+
+                return invoiceStatusTotal;
+            }
+            throw new RuntimeException("Status not found");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
