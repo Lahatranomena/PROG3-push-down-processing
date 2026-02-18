@@ -6,19 +6,19 @@ public class InvoiceTotal {
     private int id;
     private String customerName;
     private StatusEnum status;
-    private double total;
+    private double amout;
 
     public InvoiceTotal(int id, String customerName, StatusEnum status) {
         this.id = id;
         this.customerName = customerName;
         this.status = status;
-        this.total = 0;
+        this.amout = 0;
     }
 
     public InvoiceTotal(int id, String customerName, double total) {
         this.id = id;
         this.customerName = customerName;
-        this.total = total;
+        this.amout = total;
     }
 
     public InvoiceTotal() {}
@@ -47,23 +47,23 @@ public class InvoiceTotal {
         this.status = status;
     }
 
-    public double getTotal() {
-        return total;
+    public double getAmout() {
+        return amout;
     }
 
-    public void setTotal(double total) {
-        this.total = total;
+    public void setAmout(double amout) {
+        this.amout = amout;
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof InvoiceTotal that)) return false;
-        return id == that.id && Double.compare(total, that.total) == 0 && Objects.equals(customerName, that.customerName) && status == that.status;
+        return id == that.id && Double.compare(amout, that.amout) == 0 && Objects.equals(customerName, that.customerName) && status == that.status;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, customerName, status, total);
+        return Objects.hash(id, customerName, status, amout);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class InvoiceTotal {
                 "id=" + id +
                 ", customerName='" + customerName + '\'' +
                 ", status=" + status +
-                ", total=" + total +
+                ", total=" + amout +
                 '}';
     }
 }
