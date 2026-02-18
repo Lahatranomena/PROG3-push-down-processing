@@ -132,4 +132,35 @@ public class Dataretriever {
             throw new RuntimeException(e);
         }
     }
+
+    List<InvoiceTaxSummary> findInvoiceTaxSummaries() {
+        List<InvoiceTaxSummary> invoiceTaxSummaries = new ArrayList<>();
+
+        try (Connection conn = connection.getConnection()) {
+            PreparedStatement ps = conn.prepareStatement("""
+                SELECT
+                    invoice.id,
+                    SUM(invoice_line.quantity * invoice_line.unit_price) AS total_ht,
+                    SUM(invoice_line.quantity * invoice_line.unit_price * 0.2) AS total_tva,
+                    SUM(invoice_line.quantity * invoice_line.unit_price * 1.2) AS total_ttc
+                FROM invoice_line
+                JOIN invoice ON invoice.id = invoice_line.invoice_id
+                GROUP BY invoice.id
+                ORDER BY invoice.id;
+                """);
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                InvoiceTaxSummary invoiceTaxSummary = new InvoiceTaxSummary();
+                invoiceTaxSummary.setHt(rs.getDouble("total_ht"));
+                invoiceTaxSummary.setTva(rs.getDouble("total_tva"));
+                invoiceTaxSummary.setTtc(rs.getDouble("total_ttc"));
+
+                invoiceTaxSummaries.add(invoiceTaxSummary);
+            }
+            return invoiceTaxSummaries;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
