@@ -124,9 +124,7 @@ public class Dataretriever {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                Double total = 0.0;
-                total = rs.getDouble("total");
-                return total;
+                return rs.getDouble("total");
             }
             throw new RuntimeException("Status not found");
         } catch (SQLException e) {
@@ -188,9 +186,7 @@ public class Dataretriever {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                BigDecimal total;
-                total = rs.getBigDecimal("total_ttc");
-                return total;
+                return rs.getBigDecimal("total_ttc");
             }
             throw new RuntimeException("Status not found");
         } catch (SQLException e) {
